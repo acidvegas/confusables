@@ -6,8 +6,8 @@ import argparse
 import sys
 
 from . import __version__
-from .core import confuse, restore
-from .data import TERMINAL, WEB
+from .core import confuse, restore, variants
+from .data import LOOSE, TERMINAL, WEB
 
 
 def chance_type(value: str) -> float:
@@ -31,6 +31,7 @@ def cli_entry():
 	parser = argparse.ArgumentParser(prog='confusables', description='Swap characters with unicode variants that look the same')
 	parser.add_argument('text', nargs='*', help='text to change (reads stdin when empty)')
 	parser.add_argument('-c', '--chance', type=chance_type, default=1.0, metavar='PERCENT', help='odds of each character being replaced (default: 100)')
+	parser.add_argument('-L', '--loose', action='store_true', help='also use variants that read the same but do not blend in')
 	parser.add_argument('-t', '--terminal', action='store_true', help='use the variants that match in monospace fonts')
 	parser.add_argument('-v', '--version', action='version', version=f'%(prog)s {__version__}')
 	mode = parser.add_mutually_exclusive_group()
@@ -39,23 +40,24 @@ def cli_entry():
 	args = parser.parse_args()
 
 	if args.list is not None:
-		show_table(args.list, TERMINAL if args.terminal else WEB)
+		show_table(args.list, args.terminal, args.loose)
 		return
 
 	for line in [' '.join(args.text) + '\n'] if args.text else sys.stdin:
-		sys.stdout.write(restore(line) if args.restore else confuse(line, args.chance, args.terminal))
+		sys.stdout.write(restore(line) if args.restore else confuse(line, args.chance, args.terminal, args.loose))
 
 
-def show_table(chars: str, table: dict):
+def show_table(chars: str, terminal: bool, loose: bool):
 	'''
 	Print the variants of each character with their codepoints
 
 	:param chars: Characters to show, everything when empty
-	:param table: The variant table to read
+	:param terminal: Show the terminal set instead of the web set
+	:param loose: Include the loose variants
 	'''
 
-	for char in chars or sorted(table):
-		print(char, ' '.join(f'{variant} U+{ord(variant):04X}' for variant in table.get(char, '')) or 'no variants', sep='  ')
+	for char in chars or sorted({*WEB, *TERMINAL, *LOOSE}):
+		print(char, ' '.join(f'{variant} U+{ord(variant):04X}' for variant in variants(char, terminal, loose)) or 'no variants', sep='  ')
 
 
 
