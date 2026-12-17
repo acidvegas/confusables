@@ -1,0 +1,29 @@
+# Confusables - developed by acidvegas in python (https://git.acid.vegas/confusables)
+# confusables/pyproject.toml
+
+[build-system]
+requires      = ['setuptools>=77']
+build-backend = 'setuptools.build_meta'
+
+[project]
+name            = 'confusables'
+dynamic         = ['version']
+description     = 'Swap keyboard characters with unicode variants that look the same'
+readme          = 'README.md'
+license         = 'ISC'
+license-files   = ['LICENSE']
+requires-python = '>=3.12'
+authors         = [{ name = 'acidvegas', email = 'acid.vegas@acid.vegas' }]
+
+[project.urls]
+'Bug Tracker' = 'https://github.com/acidvegas/confusables/issues'
+'Source Code' = 'https://github.com/acidvegas/confusables'
+
+[project.scripts]
+confusables = 'confusables.__main__:cli_entry'
+
+[tool.setuptools]
+packages = ['confusables']
+
+[tool.setuptools.dynamic]
+version = { attr = 'confusables.__version__' }

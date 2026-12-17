@@ -1,0 +1,7 @@
+# Confusables - developed by acidvegas in python (https://git.acid.vegas/confusables)
+# confusables/.gitignore
+
+__pycache__
+*.egg-info
+build/
+dist/
